@@ -8,67 +8,67 @@
 </head>
 <body>
   
-  <!-- Botão menu -->
+
   <div class="menu-btn" id="menu-btn">☰</div>
 
-  <!-- Sidebar -->
+  
   <div class="sidebar" id="sidebar">
     <ul>
-      <li><a href="#">Tela Inicial</a></li>
-      <li><a href="#">Cadastrar Novo Veículo</a></li>
+      <li><a href="https://beatrizsluz.github.io/tela-inicial/">Tela Inicial</a></li>
+      <li><a href="https://beatrizsluz.github.io/cadastrar-veiculos/">Cadastrar Novo Veículo</a></li>
       <li><a href="#">Veículos Cadastrados</a></li>
-      <li><a href="#">Histórico</a></li>
       <li><a href="#">Meus Dados</a></li>
-      <li class="logout"><a href="#">⎋ Sair</a></li>
+      <li class="logout"><a href="https://beatrizsluz.github.io/tela-de-login-BMS/">⎋ Sair</a></li>
     </ul>
   </div>
   <div class="overlay" id="overlay"></div>
 
-  <!-- Formulário -->
+  
   <main class="form-container">
     <h1>CADASTRAR NOVO VEÍCULO</h1>
 
-    <form>
+    <form id="formCadastro">
       <label>Proprietário do veículo:</label>
-      <input type="text" name="proprietario">
+      <input type="text" name="proprietario" id="proprietario">
 
       <label>Telefone do proprietário:</label>
-      <input type="tel" name="telefone">
+      <input type="tel" id="telefone" name="telefone" placeholder="(99) 99999-9999" pattern="\(\d{2}\)\s\d{4,5}-\d{4}">
 
       <label>Funcionário que recebeu:</label>
-      <input type="text" name="funcionario">
+      <input type="text" name="funcionario" id="funcionario">
 
       <label>Serviço realizado:</label>
-      <input type="text" name="servico">
+      <input type="text" name="servico" id="servico" placeholder="Ex.: Troca de óleo">
 
       <label>Placa e modelo do veículo:</label>
-      <input type="text" name="placa_modelo">
+      <input type="text" name="placa_modelo" id="placa_modelo" placeholder="Ex.: OTM 2X22 Fiat Uno">
 
       <label>Data e horário em que chegou:</label>
       <div class="inline">
-        <input type="date" name="data_chegada">
-        <input type="time" name="hora_chegada">
+        <input type="date" name="data_chegada" id="data_chegada">
+        <input type="time" name="hora_chegada" id="hora_chegada">
       </div>
 
       <label>Data e horário em que saiu:</label>
       <div class="inline">
-        <input type="date" name="data_saida">
-        <input type="time" name="hora_saida">
+        <input type="date" name="data_saida" id="data_saida">
+        <input type="time" name="hora_saida" id="hora_saida">
       </div>
 
       <label>Responsável pela entrada:</label>
-      <input type="text" name="responsavel_entrada">
+      <input type="text" name="responsavel_entrada" id="responsavel_entrada">
 
       <label>Responsável pela saída:</label>
-      <input type="text" name="responsavel_saida">
+      <input type="text" name="responsavel_saida" id="responsavel_saida">
 
       <label>Estado em que chegou:</label>
-      <input type="file" name="foto_chegada">
+      <input type="file" name="foto_chegada" id="foto_chegada">
 
       <label>Estado em que saiu:</label>
-      <input type="file" name="foto_saida">
+      <input type="file" name="foto_saida" id="foto_saida">
 
-      <button type="submit">SALVAR</button>
+      <button type="submit" class="btn-salvar"><a href="https://beatrizsluz.github.io/tela-inicial/"> Salvar</a></button>
+
     </form>
   </main>
 
@@ -86,7 +86,108 @@
       sidebar.classList.remove("active");
       overlay.classList.remove("active");
     });
+
+    const form = document.getElementById("formCadastro");
+
+  // vonverte imagem
+  function converterBase64(arquivo) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject("Erro ao carregar imagem");
+
+      reader.readAsDataURL(arquivo);
+    });
+  }
+
+  // envio form
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+
+    const proprietario = document.getElementById("proprietario").value;
+    const telefone = document.getElementById("telefone").value;
+    const funcionario = document.getElementById("funcionario").value;
+    const servico = document.getElementById("servico").value;
+    const placa_modelo = document.getElementById("placa_modelo").value;
+    const data_chegada = document.getElementById("data_chegada").value;
+    const hora_chegada = document.getElementById("hora_chegada").value;
+    const data_saida = document.getElementById("data_saida").value;
+    const hora_saida = document.getElementById("hora_saida").value;
+    const responsavel_entrada = document.getElementById("responsavel_entrada").value;
+    const responsavel_saida = document.getElementById("responsavel_saida").value;
+
+    const foto_chegada_file = document.getElementById("foto_chegada").files[0];
+    const foto_saida_file = document.getElementById("foto_saida").files[0];
+
+    // Converte imag
+    const foto_chegada = foto_chegada_file ? await converterBase64(foto_chegada_file) : null;
+    const foto_saida = foto_saida_file ? await converterBase64(foto_saida_file) : null;
+
+    // Objeto
+    const novoCadastro = {
+      id: Date.now(),
+      proprietario,
+      telefone,
+      funcionario,
+      servico,
+      placa_modelo,
+      data_chegada,
+      hora_chegada,
+      data_saida,
+      hora_saida,
+      responsavel_entrada,
+      responsavel_saida,
+      foto_chegada,
+      foto_saida
+    };
+
+    // Salva 
+    const lista = JSON.parse(localStorage.getItem("veiculos")) || [];
+    lista.push(novoCadastro);
+    localStorage.setItem("veiculos", JSON.stringify(lista));
+
+    alert("Veículo cadastrado com sucesso!");
+
+    // Limpa o form
+    form.reset();
+
+    window.location.href = "https://beatrizsluz.github.io/cadastro-de-veiculo-concluido/";
+  });
+  
+  
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+const view = params.get("view"); 
+
+if (id) {
+  const veiculos = JSON.parse(localStorage.getItem("veiculos")) || [];
+  const veiculo = veiculos.find(v => v.id == id);
+
+  if (veiculo) {
+    document.getElementById("proprietario").value = veiculo.proprietario;
+    document.getElementById("placa_modelo").value = veiculo.placa_modelo;
+    document.getElementById("funcionario").value = veiculo.funcionario;
+    document.getElementById("servico").value = veiculo.servico;
+    document.getElementById("foto-preview").src = veiculo.foto_chegada;
+  }
+
+  
+  if (view == "1") {
+    document.querySelectorAll("input, textarea, select").forEach(campo => {
+      campo.setAttribute("disabled", true);
+    });
+
+  
+    document.getElementById("btnSalvar").style.display = "none";
+  }
+}
+
+
+
   </script>
 
 </body>
 </html>
+
